@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Clinic Template - Demo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #071022; /* deep navy */
+            --card-bg: rgba(11, 17, 26, 0.7);
+            --text: #f8fafc;
+            --text-muted: #9aa6b2;
+            --primary: #ff7a59; /* warm coral */
+            --primary-glow: rgba(255, 122, 89, 0.35);
+            --secondary: #06b6d4; /* cyan */
+            --danger: #ff6b6b; /* alert/red */
+            --border: rgba(255, 255, 255, 0.06);
+            --shadow: rgba(0, 0, 0, 0.6);
+        }
+
+        [data-theme="light"] {
+            --bg: #fbfdff;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text: #071022;
+            --text-muted: #62727f;
+            --border: rgba(7, 16, 34, 0.06);
+            --shadow: rgba(7, 16, 34, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            transition: background-color 0.4s, color 0.4s;
+        }
+
+        /* Smooth theme transitions for common components */
+        body, header, .btn-glass, .e-card-panel, .hero-3d, .doctor-card-3d, .chat-container, .callback-container, .tg-chat-window, .clinic-input, .selector-item {
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+        }
+
+        .orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            filter: blur(40px);
+            z-index: -1;
+            pointer-events: none;
+        }
+        /* floating animation for decorative orbs */
+        @keyframes floatOrb {
+            0% { transform: translateY(0) translateX(0) scale(1); }
+            50% { transform: translateY(-22px) translateX(6px) scale(1.03); }
+            100% { transform: translateY(0) translateX(0) scale(1); }
+        }
+        .orb { animation: floatOrb 9s ease-in-out infinite; }
+
+        header {
+            background: rgba(7, 16, 34, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        [data-theme="light"] header { background: rgba(251, 253, 255, 0.8); }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+        /* Mobile menu button */
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-left: 8px;
+            align-items: center;
+            gap: 8px;
+        }
+        .menu-btn svg { width: 18px; height: 18px; display: block; }
+
+        /* Responsive nav behavior */
+        nav { display: flex; gap: 15px; align-items: center; }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        @media (max-width: 880px) {
+            .menu-btn { display: inline-flex; }
+            .nav-links { display: none; position: absolute; top: 64px; right: 16px; background: var(--card-bg); border: 1px solid var(--border); padding: 14px; border-radius: 12px; flex-direction: column; min-width: 180px; box-shadow: 0 12px 30px var(--shadow); }
+            .nav-links.open { display: flex; }
+            nav a { display: block; }
+        }
+    /* Theme icon styles */
+    .theme-icon { display: inline-flex; width: 18px; height: 18px; margin-right: 8px; vertical-align: middle; }
+    .theme-icon svg { width: 18px; height: 18px; display: block; }
+    .icon-moon { display: none; }
+    [data-theme="light"] .icon-sun { display: none; }
+    [data-theme="light"] .icon-moon { display: block; }
+
+    /* theme button spin animation */
+    @keyframes spinFast { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .theme-icon.spin { animation: spinFast 0.7s cubic-bezier(.2,.9,.2,1); }
+
+    /* doctor gologram subtle rotation */
+    @keyframes gologramRotate { 0% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } 100% { transform: rotate(0deg); } }
+    .doc-gologram { transition: transform 0.6s ease; }
+    .doc-gologram.rotate { animation: gologramRotate 6s ease-in-out infinite; }
+*** End Patch
+
+        nav { display: flex; gap: 15px; align-items: center; }
+        nav a { display: none; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; }
+        
+        /* Katta ekranlarda menyular ko'rinadi */
+        @media (min-width: 768px) {
+            nav a { display: block; }
+            .logo { font-size: 26px; }
+            .nav-container { padding: 20px; }
+            .orb { width: 400px; height: 400px; }
+        }
+        nav a:hover { color: var(--primary); }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 4px 15px var(--shadow);
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+        .btn-glass:hover {
+            transform: translateY(-2px);
+            background: var(--primary);
+            color: white;
+        }
+
+        main { max-width: 1300px; margin: 0 auto; padding: 20px 15px; }
+        @media (min-width: 768px) { main { padding: 40px 20px; } }
+
+        /* RAQAMLI E-KARTA PANELI */
+        .e-card-panel {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+        @media (min-width: 768px) {
+            .e-card-panel { flex-direction: row; justify-content: space-between; align-items: center; padding: 20px 30px; }
+        }
+        .reg-inputs { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        @media (min-width: 480px) { .reg-inputs { flex-direction: row; } }
+        @media (min-width: 768px) { .reg-inputs { width: auto; } }
+
+        /* HERO BANNER */
+        .hero-3d {
+            background: linear-gradient(135deg, rgba(255, 122, 89, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            box-shadow: 0 25px 50px var(--shadow);
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            gap: 20px;
+            text-align: center;
+        }
+        @media (min-width: 900px) {
+            .hero-3d { flex-direction: row; justify-content: space-between; text-align: left; padding: 40px; border-radius: 40px; margin-bottom: 40px; }
+        }
+
+        .hero-left { width: 100%; }
+        @media (min-width: 900px) { .hero-left { max-width: 65%; } }
+        
+        .hero-left h1 { font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+        @media (min-width: 768px) { .hero-left h1 { font-size: 42px; } }
+    .hero-left h1 span { color: var(--primary); text-shadow: 0 0 20px var(--primary-glow); }
+        
+        .hero-avatar-area {
+            position: relative;
+            width: 180px;
+            height: 220px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+            box-shadow: 0 15px 35px var(--shadow);
+        }
+        @media (min-width: 768px) { .hero-avatar-area { width: 240px; height: 300px; border-radius: 30px; } }
+        .hero-avatar-area img { width: 100%; height: 100%; object-fit: cover; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(0,0,0,0.32);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; transition: transform 0.3s ease, box-shadow 0.4s ease, opacity 0.3s ease; }
+        @keyframes statusPulse {
+            0% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(255,255,255,0.06); }
+            50% { transform: scale(1.25); opacity: 1; box-shadow: 0 0 12px 6px rgba(255,255,255,0.04); }
+            100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(255,255,255,0.06); }
+        }
+        .status-dot.pulse { animation: statusPulse 1.6s infinite; }
+
+        /* TELEGRAM SMART CALLBACK TIZIMI */
+        .callback-container {
+            background: linear-gradient(135deg, rgba(255, 122, 89, 0.10) 0%, rgba(7, 16, 34, 0.95) 100%);
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 25px 50px var(--shadow);
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        @media (min-width: 900px) {
+            .callback-container { grid-template-columns: 1fr 1fr; gap: 30px; padding: 30px; border-radius: 35px; margin-bottom: 40px; }
+        }
+
+        .callback-info h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        @media (min-width: 768px) { .callback-info h3 { font-size: 24px; } }
+        .callback-info p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+        .callback-dialer {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .dialer-screen {
+            background: #071022;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .dialer-status { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 700; }
+        .dialer-number { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 4px; text-align: center; word-break: break-all; }
+
+    .btn-call { background: var(--secondary); color: white; border: none; padding: 12px 20px; border-radius: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.3s; width: 100%; justify-content: center; font-size: 14px; }
+    .btn-call:hover { opacity: 0.95; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35); }
+
+        /* CHAT INTERFEYSI */
+        .chat-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 20px 40px var(--shadow);
+            backdrop-filter: blur(15px);
+            margin-bottom: 35px;
+        }
+        .chat-messages {
+            height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,0.15);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scroll-behavior: smooth;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 14px;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+        }
+        [data-theme="light"] .chat-input { background: white; color: #0f172a; }
+
+        .msg { padding: 10px 14px; border-radius: 16px; max-width: 85%; font-size: 13px; position: relative; word-wrap: break-word; line-height: 1.4; }
+        .msg .time-stamp { font-size: 9px; opacity: 0.6; display: block; text-align: right; margin-top: 4px; }
+    .msg.bot { background: rgba(255, 122, 89, 0.10); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        /* MATRIX SHIFOKORLAR */
+        .matrix-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; text-align: center; }
+        @media (min-width: 768px) { .matrix-title { font-size: 32px; margin-bottom: 30px; } }
+        
+        .doctors-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 20px; 
+            margin-bottom: 35px; 
+        }
+        @media (min-width: 640px) { .doctors-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
+        @media (min-width: 1024px) { .doctors-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 25px; } }
+
+        .doctor-card-3d {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 15px 30px var(--shadow);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .doctor-card-3d { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+        .doctor-card-3d:hover { transform: translateY(-10px); box-shadow: 0 28px 50px rgba(0,0,0,0.55); }
+
+        .doc-header { display: flex; gap: 12px; align-items: center; margin-bottom: 15px; }
+    .doc-gologram { width: 55px; height: 55px; border-radius: 16px; background: rgba(255, 122, 89, 0.08); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+        .doc-details h2 { font-size: 17px; font-weight: 800; }
+        .doc-details p { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+
+    .smart-engine { background: rgba(0,0,0,0.15); padding: 12px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 15px; }
+        [data-theme="light"] .smart-engine { background: rgba(0,0,0,0.03); }
+        .engine-label { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+
+        .scroll-row { 
+            display: flex; 
+            gap: 6px; 
+            overflow-x: auto; 
+            padding-bottom: 6px; 
+            margin-bottom: 8px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scroll-row::-webkit-scrollbar { display: none; }
+        
+        .selector-item { background: var(--card-bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .selector-item.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .selector-item.time.active { background: var(--secondary); border-color: var(--secondary); }
+
+        .card-footer { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+        .price-info span { display: block; font-size: 16px; font-weight: 900; }
+
+        /* 👑 HAQIQIY TELEGRAM CHAT MODAL INTERFEYSI */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 17, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: none;
+            align-items: center; justify-content: center;
+            padding: 10px;
+        }
+        .tg-chat-window {
+            width: 100%; max-width: 440px; height: 85vh;
+            background: #182533;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+        [data-theme="light"] .tg-chat-window { background: #f4f4f5; border-color: rgba(0,0,0,0.1); }
+        
+        .tg-chat-header {
+            background: #24313f; padding: 12px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.2);
+        }
+        [data-theme="light"] .tg-chat-header { background: #ffffff; }
+        
+        .tg-chat-body {
+            flex: 1; padding: 15px; overflow-y: auto;
+            background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 16px 16px;
+            display: flex; flex-direction: column; gap: 10px;
+            scroll-behavior: smooth;
+        }
+        .tg-chat-footer {
+            background: #24313f; padding: 10px;
+            display: flex; gap: 8px; align-items: center;
+        }
+        [data-theme="light"] .tg-chat-footer { background: #ffffff; }
+
+        /* KLINIKA MESH GRID */
+        .clinic-services-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 16px; 
+            margin-top: 20px; 
+            margin-bottom: 40px; 
+        }
+        @media (min-width: 640px) { .clinic-services-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+        @media (min-width: 1024px) { .clinic-services-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; } }
+        
+        .service-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 10px 25px var(--shadow); transition: 0.3s ease; }
+        .service-panel h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+        .service-panel p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+        
+        .clinic-input { width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: white; padding: 10px 12px; border-radius: 12px; outline: none; margin-top: 8px; font-size: 13px; }
+        [data-theme="light"] .clinic-input { background: white; color: #0f172a; }
+
+        .live-tag { padding: 2px 6px; background: #ef4444; color: white; border-radius: 6px; font-size: 9px; font-weight: 800; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        /* Jadval responsivligi uchun qobiq */
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 8px; border-radius: 10px; }
+        .rec-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 240px; }
+        .rec-table th, .rec-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+        .rec-table th { color: var(--primary); font-weight: 700; background: rgba(0,0,0,0.1); }
+
+        @media (max-width: 600px) {
+            .tg-chat-window { height: 100vh; max-width: 100%; border-radius: 0; }
+            .modal-overlay { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb" style="top: 5%; left: -5%;"></div>
+    <div class="orb" style="top: 50%; right: -5%; background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">ClinicName</a>
+            <nav>
+                <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav" onclick="toggleMenu()" title="Menyu">
+                    <!-- simple hamburger -->
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </button>
+                <div class="nav-links" id="mainNav">
+                    <a href="#call-center">Tezkor Aloqa</a>
+                    <a href="#chat-section">AI Suhbat</a>
+                    <a href="#matrix">Shifokorlar</a>
+                    <a href="#clinic-tools">Klinika Tizimlari</a>
+                </div>
+                <button class="btn-glass" onclick="toggleTheme()" id="themeBtn">
+                    <span class="theme-icon" aria-hidden="true">
+                        <!-- Sun icon -->
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+                            <g class="rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                                <path d="M12 1v2"></path>
+                                <path d="M12 21v2"></path>
+                                <path d="M4.22 4.22l1.42 1.42"></path>
+                                <path d="M18.36 18.36l1.42 1.42"></path>
+                                <path d="M1 12h2"></path>
+                                <path d="M21 12h2"></path>
+                                <path d="M4.22 19.78l1.42-1.42"></path>
+                                <path d="M18.36 5.64l1.42-1.42"></path>
+                            </g>
+                        </svg>
+                        <!-- Moon icon -->
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor"></path>
+                        </svg>
+                    </span>
+                    <span class="theme-text">☀️ Kunduzgi</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="e-card-panel" id="eCardArea">
+            <div>
+                <h4 style="font-size: 15px; font-weight: 800; color: var(--secondary);">🗂️ Elektron Raqamli Karta</h4>
+                <p id="eCardStatus" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Tizim imkoniyatlaridan to'liq foydalanish uchun ro'yxatdan o'ting.</p>
+            </div>
+            <div class="reg-inputs" id="regInputsBlock">
+                <input type="text" id="regName" class="clinic-input" placeholder="Ism-familiyangiz" style="margin-top:0;">
+                <input type="tel" id="regPhone" class="clinic-input" placeholder="+XXX-XXX-XXXX" style="margin-top:0;">
+                <button class="btn-glass" style="background:var(--secondary); color:white; border:none; padding:12px 20px; white-space:nowrap; width:100%;" onclick="saveECard()">Karta Ochish</button>
+            </div>
+        </section>
+
+        <section class="hero-3d">
+            <div class="hero-left">
+                <div class="status-badge" id="live-status">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-text">Tekshirilmoqda...</span>
+                </div>
+                <h1>Klinika Rahbari: <br><span>Dr. [Name]</span></h1>
+                <p style="font-style: italic; font-size: 16px; color: var(--primary); font-weight: 600; margin-top: 5px;">"Sogʻligʻingiz – bizning oliy baxtimiz!"</p>
+                <p style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">Demo clinic template. Replace this text with your clinic description, contact hours, and local information. Ish kunlari: Dushanba - Shanba (08:00 - 18:00).</p>
+            </div>
+            <div class="hero-avatar-area">
+                <!-- Placeholder graphic to avoid personal images -->
+                <svg width="100%" height="100%" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
+                    <rect width="100%" height="100%" rx="20" fill="transparent"></rect>
+                    <g transform="translate(40,30)">
+                        <circle cx="60" cy="50" r="34" fill="rgba(255,255,255,0.06)"></circle>
+                        <rect x="20" y="100" width="80" height="90" rx="12" fill="rgba(255,255,255,0.03)"></rect>
+                        <text x="60" y="165" font-size="9" text-anchor="middle" fill="var(--text-muted)">Doctor Image</text>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <section class="callback-container" id="call-center">
+            <div class="callback-info">
+                <h3>✈️ Tezkor Qayta Qo'ng'iroq Tizimi</h3>
+                <p>Telefon raqamingizni kiriting va tugmani bosing. Tizimimiz siz qoldirgan raqamni zudlik bilan bizning aloqa markazimiz operatoriga Telegram orqali xavfsiz formatda yetkazadi.</p>
+                <div style="margin-top: 12px;">
+                    <input type="tel" id="bemor-phone-input" class="clinic-input" placeholder="+XXX (XX) XXX-XX-XX" style="border-color: var(--primary); font-size: 15px; font-weight: 600; margin-top:0;">
+                </div>
+            </div>
+            <div class="callback-dialer">
+                <div class="dialer-screen">
+                    <div class="dialer-status" id="bridge-status">Aloqa Markazi Navbatchiligi</div>
+                    <div class="dialer-number" id="bridge-screen-info">Aloqa uchun: [Phone Hidden]</div>
+                </div>
+                <button class="btn-call" id="callBridgeBtn" onclick="sendTelegramCallback()">✈️ Telegram Orqali Raqam Qoldirish</button>
+            </div>
+        </section>
+
+        <section class="chat-container" id="chat-section">
+            <h3>💬 AI Konsultant</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Sog'lig'ingiz, simptomlar, dorilar yoki narxlar bo'yicha savol bering. AI zudlik bilan tahlil qilib javob beradi.</p>
+            <div class="chat-messages" id="chatBox">
+                <div class="msg bot">Assalomu alaykum! Men saytning AI yordamchisiman. Sizni qanday tibbiy holat bezovta qilmoqda? O'z simptomlaringizni yozib qoldirishingiz mumkin.</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="userInput" placeholder="Savol yoki simptomlarni yozing..." onkeypress="handleKeyPress(event)">
+                <button class="btn-glass" style="background: var(--primary); color: white;" onclick="sendMessage()">Yuborish</button>
+            </div>
+        </section>
+
+        <section id="matrix">
+            <h2 class="matrix-title">🧬 Bizning Professional Shifokorlarimiz</h2>
+            <div class="doctors-grid">
+                
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👨‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 1]</h2>
+                            <p>Bosh shifokor / Terapevt</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Klinika asoschisi va rahbari. Ichki a'zolar kasalliklarini diagnostika qilish va davolash strategiyasi bo'yicha bosh ekspert.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-1"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-1"><span class="selector-item time active" onclick="pick(this)">09:00</span><span class="selector-item time" onclick="pick(this)">11:00</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>150 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 1]', '1')">Yozilish</button>
+                        </div>
+                                <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 1]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👩‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 2]</h2>
+                            <p>Kardiolog</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Yurak nuqsonlari, gipertoniya, infarktdan keyingi tiklanish muolajalari hamda EKG/Exo tahlillari mutaxassisi.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-2"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-2"><span class="selector-item time active" onclick="pick(this)">10:00</span><span class="selector-item time" onclick="pick(this)">14:00</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>140 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 2]', '2')">Yozilish</button>
+                        </div>
+                        <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 2]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👨‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 3]</h2>
+                            <p>Nevrolog</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Bosh miya qon aylanishi muammolari, radikulit, nevroz va uyqusizlik kasalliklarini bartaraf etish mutaxassisi.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-3"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-3"><span class="selector-item time active" onclick="pick(this)">09:30</span><span class="selector-item time" onclick="pick(this)">15:00</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>130 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 3]', '3')">Yozilish</button>
+                        </div>
+                        <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 3]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👩‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 4]</h2>
+                            <p>Pediatr</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Bolalar immunitetini mustahkamlash, yuqumli infeksiyalarni davolash va sog'lom o'sish ko'rsatkishlari nazorati.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-4"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-4"><span class="selector-item time active" onclick="pick(this)">11:00</span><span class="selector-item time" onclick="pick(this)">16:00</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>120 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 4]', '4')">Yozilish</button>
+                        </div>
+                        <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 4]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👨‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 5]</h2>
+                            <p>Ortoped-Travmatolog</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Skelet-suyak tizimi deformatsiyalari, skolioz, bo'g'im kasalliklari va operatsiyadan keyingi tiklanish bosqichlari.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-5"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-5"><span class="selector-item time active" onclick="pick(this)">08:30</span><span class="selector-item time" onclick="pick(this)">13:30</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>140 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 5]', '5')">Yozilish</button>
+                        </div>
+                        <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 5]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+                <div class="doctor-card-3d">
+                    <div class="doc-header">
+                        <div class="doc-gologram">👩‍⚕️</div>
+                        <div class="doc-details">
+                            <h2>Dr. [Doctor 6]</h2>
+                            <p>Dermatolog</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); min-height: 40px; margin-bottom:10px;">Surunkali teri kasalliklari, toshmalar, ekzema hamda estetik dermatologik davolash texnologiyalari.</p>
+                    <div class="smart-engine"><div class="engine-label">Sana & Vaqt:</div>
+                        <div class="scroll-row" id="d-date-6"><span class="selector-item active" onclick="pick(this)">Bugun</span><span class="selector-item" onclick="pick(this)">Ertaga</span></div>
+                        <div class="scroll-row" id="d-time-6"><span class="selector-item time active" onclick="pick(this)">12:00</span><span class="selector-item time" onclick="pick(this)">17:00</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <div class="price-info">Narxi: <span>125 000 s</span></div>
+                            <button class="btn-glass" onclick="book('Dr. [Doctor 6]', '6')">Yozilish</button>
+                        </div>
+                        <button class="btn-glass" style="background: rgba(16, 185, 129, 0.15); color: var(--secondary); border-color: var(--secondary); padding: 8px; font-size: 11px; border-radius: 12px; font-weight: 700;" onclick="openPrivateChat('Dr. [Doctor 6]')">💬 Shifokor bilan shaxsiy chat</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="modal-overlay" id="chatModal">
+            <div class="tg-chat-window">
+                <div class="tg-chat-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:20px;">👨‍⚕️</span>
+                        <div>
+                            <h4 id="modalDocName" style="font-size:14px; font-weight:800; color:white;">Doktor nomi</h4>
+                            <span style="font-size:10px; color:#4f9cd4; font-weight:700;">● onlayn maslahat</span>
+                        </div>
+                    </div>
+                    <button class="btn-glass" style="padding:4px 10px; font-size:11px; background:#ef4444; color:white; border:none;" onclick="closePrivateChat()">Yopish</button>
+                </div>
+                <div class="tg-chat-body" id="modalChatBody"></div>
+                <div class="tg-chat-footer">
+                    <input type="text" id="modalChatInput" class="chat-input" placeholder="Xabaringizni yozing..." style="margin-top:0;" onkeypress="handleModalKeyPress(event)">
+                    <button class="btn-glass" style="background:#5288c1; color:white; border:none; padding:10px 14px;" onclick="sendPrivateMessage()">Yuborish</button>
+                </div>
+            </div>
+        </div>
+
+    <h3 style="font-size: 20px; margin-top: 10px;" id="clinic-tools">⚙️ Ichki Klinika Boshqaruv Tizimlari</h3>
+        <section class="clinic-services-grid">
+            
+            <div class="service-panel">
+                <h4>📊 1. Jonli Navbat Monitori <span class="live-tag">LIVE</span></h4>
+                <p>Hozir xonalarga kirayotgan joriy bemor navbat raqamlari:</p>
+                <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 12px; margin-top: 8px; font-size: 12px; line-height: 1.6;">
+                    📌 Xona A: <b>Navbat №14</b><br>
+                    📌 Xona B: <b>Navbat №08</b><br>
+                    📌 Xona C: <b>Navbat №21</b>
+                </div>
+            </div>
+
+            <div class="service-panel">
+                <h4>💳 2. Xizmatlar Narxi Kalkulyatori</h4>
+                <p>Kerakli diagnostika turlarini belgilab umumiy chekni hisoblang:</p>
+                <select id="price-select" class="clinic-input" onchange="calcCheck()">
+                    <option value="0">Xizmatni tanlang...</option>
+                    <option value="150000">Umumiy shifokor ko'rigi (150 000 s)</option>
+                    <option value="100000">Raqamli UZI tekshiruvi (100 000 s)</option>
+                    <option value="85000">To'liq Qon tahlili (85 000 s)</option>
+                    <option value="120000">Yurak EKG tekshiruvi (120 000 s)</option>
+                </select>
+                <p id="check-res" style="margin-top: 10px; font-weight: 800; color: var(--secondary); font-size:14px;"></p>
+            </div>
+
+            <div class="service-panel">
+                <h4>📜 3. Raqamli Retsept va Diagnoz</h4>
+                <p>Klinika taqdim etgan 8 xonali retsept ID kodini kiriting:</p>
+                <input type="text" class="clinic-input" placeholder="Masalan: REC-7701" oninput="checkDigitalReceipt(this.value)">
+                <div class="table-responsive" id="receipt-table-area"></div>
+            </div>
+
+            <div class="service-panel">
+                <h4>🧪 4. Laboratoriya Natijasi Statusi</h4>
+                <p>Sizga berilgan 6 xonali tahlil kodini kiriting:</p>
+                <input type="number" class="clinic-input" placeholder="Masalan: 402911" oninput="checkLab(this.value)">
+                <p id="lab-res" style="margin-top:8px; font-weight:700; font-size:12px;"></p>
+            </div>
+
+            <div class="service-panel">
+                <h4>🏥 5. Statsionar Palatalar Holati</h4>
+                <p>Klinika statsionar bo'limidagi joriy bo'sh xonalar:</p>
+                <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px; flex-wrap:wrap; gap:5px;">
+                    <span>✨ Lyuks: <b style="color:var(--secondary)">3 ta bo'sh</b></span>
+                    <span>Standard: <b style="color:#ef4444">0 ta (to'la)</b></span>
+                </div>
+            </div>
+
+            <div class="service-panel">
+                <h4>💊 6. Klinika Dorixonasi (Zaxira)</h4>
+                <p>Klinika ichidagi dorixonada mavjud dori vositalarini qidiring:</p>
+                <input type="text" class="clinic-input" placeholder="Dori nomini yozing..." oninput="searchMedicine(this.value)">
+                <p id="med-res" style="font-size:12px; margin-top:5px; color:var(--primary); font-weight:700;"></p>
+            </div>
+
+            <div class="service-panel">
+                <h4>🚑 7. Tezkor Ambulans</h4>
+                <p>Tez yordam mashinasini manzilga yo'naltirish xizmati (demo):</p>
+                <button class="btn-glass" style="background:#ef4444; color:white; border:none; font-size:12px; width:100%; margin-top:8px; padding:10px;" onclick="alert('Tez yordam dispetcheri bilan aloqa: [Phone Hidden]')">Tezkor Mashina Chaqirish</button>
+            </div>
+
+            <div class="service-panel">
+                <h4>🎁 8. Bemor Sodiqlik Keshbeki</h4>
+                <p>ID raqamingizni kiriting va keshbek balansingizni ko'ring:</p>
+                <input type="text" class="clinic-input" placeholder="Bemor ID raqami (Masalan: SN-105)" oninput="this.value ? document.getElementById('cb-res').innerText='Sizda 45 000 so\'m bonus mavjud' : ''">
+                <p id="cb-res" style="color:var(--secondary); font-size:12px; margin-top:5px; font-weight:700;"></p>
+            </div>
+
+            <div class="service-panel">
+                <h4>🛡️ 9. Hamkor Tibbiy Sug'urtalar</h4>
+                <p>Demo: bepul ko'rik taqdim etuvchi hamkor sug'urta polislari (joylashtiring):</p>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.5;">
+                    ✅ O'zbekiston Davlat Tibbiy Sug'urtasi <br>
+                    ✅ Gross Insurance / Apex Insurance polislari
+                </div>
+            </div>
+
+            <div class="service-panel">
+                <h4>🫁 10. Yuqori Texnologik Jihozlarimiz</h4>
+                <p>Klinikamizda aniq tashxis qo'yish uchun foydalaniladigan uskunalar:</p>
+                <div style="font-size:12px; font-weight:600; color:var(--primary); margin-top:5px; line-height:1.5;">
+                    🖥️ HITACHI UZI 4D (Yaponiya) <br>
+                    ⚡ PHILIPS Raqamli Rentgen (Niderlandiya)
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        let isKlinikaOpen = true;
+        let activeDoctorChat = ""; 
+
+        const AI_KNOWLEDGE = [
+            { keywords: ['salom', 'assalom', 'privet', 'hello'], reply: "Valaykum assalom! Klinikamizning AI yordamchisiman. Sog'lig'ingiz bo'yicha qanday simptomlar sizni qiynayapti yoki qaysi bo'lim haqida ma'lumot kerak?" },
+            { keywords: ['bosh', 'ogriq', 'migren', 'gandirak'], reply: "Bosh og'rig'iga qon bosimi o'zgarishi, charchoq yoki asab tizimi sabab bo'lishi mumkin. Nevrologga murojaat qilishni maslahat beramiz." },
+            { keywords: ['yurak', 'sanchiq', 'infarkt', 'bosim', 'davleniya', 'gipertoniya'], reply: "Yurak bilan bog'liq simptomlar jiddiy bo'lishi mumkin — iltimos, tezroq kardiolog bilan maslahatlashing yoki favqulodda yordamga murojaat qiling." },
+            { keywords: ['rahbar', 'bosh shifokor', 'direktor', 'ismoilov', 'inomjon'], reply: "Ma'lumot: sahifa shablon maqsadida tahrirlangan. Iltimos, klinika ma'lumotlari uchun o'zingizga mos kontent joylashtiring." },
+            { keywords: ['bola', 'pediatr', 'go`dak', 'isitm', 'gripp', 'yo`tal'], reply: "Bolalar bilan bog'liq simptomlar uchun pediatrga murojaat qiling — isitma yoki nafas olish muammolari bo'lsa, darhol shifokorga boring." },
+            { keywords: ['suyak', 'bo`g`im', 'skolioz', 'singan', 'og`riq', 'ortoped', 'travma'], reply: "Suyak va bo'g'imlarga tegishli muammolar bo'lsa, ortoped maslahatiga ehtiyoj bor. Jiddiy jarohatlarda favqulodda tibbiy yordam talab etiladi." },
+            { keywords: ['teri', 'toshma', 'husnbuzar', 'ugri', 'ekzema', 'dermatolog'], reply: "Teri muammolari uchun dermatologga murojaat qiling. Estetik yoki terapevtik davolashlar haqida klinika bilan maslahatlashish kerak." },
+            { keywords: ['uzi', 'ultratovush', 'rentgen', 'apparat', 'tashxis'], reply: "Tashxis uskunalari mavjudligi joydan joyga farq qiladi. Iltimos, o'zingiz foydalanmoqchi bo'lgan klinika bilan to'g'ridan-to'g'ri bog'laning." },
+            { keywords: ['narx', 'chek', 'pul', 'qancha', 'sum', 'so`m'], reply: "Xizmatlar narxlari klinikadan klinikagacha farq qiladi. Narxni sahifadagi kalkulyator orqali yoki to'g'ridan-to'g'ri klinikadan so'rang." },
+            { keywords: ['ish vaqti', 'soat nech', 'ochiladi', 'shanba', 'yakshanba'], reply: "Ish vaqti odatda sayt sarlavhasida yoki bog'lanish sahifasida ko'rsatiladi. Bu shablon sahifa, iltimos o'zingizning ish vaqtini qo'shing." },
+            { keywords: ['manzil', 'qayerda', 'lokatsiya', 'bag`dod'], reply: "Manzil haqida ma'lumot sayt egasi tomonidan to'ldirilishi kerak. Bu shablon sahifada misol sifatida joy ajratilgan." },
+            { keywords: ['rahmat', 'yaxshi', 'ok'], reply: "Sog' bo'ling! Savollaringiz bo'lsa, yana yozishingiz mumkin." }
+        ];
+
+        window.onload = function() {
+            checkKlinikaStatus();
+            loadECard();
+            initTheme();
+            // brief attention animation for status dot
+            try {
+                const dot = document.getElementById('status-dot');
+                if (dot) {
+                    dot.classList.add('pulse');
+                    setTimeout(() => dot.classList.remove('pulse'), 3200);
+                }
+            } catch (e) { /* ignore */ }
+            // start subtle gologram rotations for doctor avatars
+            try {
+                document.querySelectorAll('.doc-gologram').forEach(el => el.classList.add('rotate'));
+            } catch (e) { /* ignore */ }
+        };
+
+        function checkKlinikaStatus() {
+            const now = new Date();
+            const hour = now.getHours();
+            const day = now.getDay();
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+
+            if(day === 0) {
+                dot.style.backgroundColor = '#ef4444'; text.innerText = "Klinika Yopiq (Yakshanba)"; isKlinikaOpen = false;
+            } else if(hour >= 8 && hour < 18) {
+                dot.style.backgroundColor = '#10b981'; text.innerText = "Klinika Ochiq (18:00 gacha)"; isKlinikaOpen = true;
+            } else {
+                dot.style.backgroundColor = '#ef4444'; text.innerText = "Klinika Yopiq"; isKlinikaOpen = false;
+            }
+        }
+
+        function saveECard() {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            if(!name || !phone) { alert("Iltimos, ma'lumotlarni to'liq kiriting!"); return; }
+            localStorage.setItem('shifonur_user_name', name);
+            localStorage.setItem('shifonur_user_phone', phone);
+            renderECardActive(name, phone);
+        }
+
+        function loadECard() {
+            const savedName = localStorage.getItem('shifonur_user_name');
+            const savedPhone = localStorage.getItem('shifonur_user_phone');
+            if(savedName && savedPhone) {
+                renderECardActive(savedName, savedPhone);
+                if(document.getElementById('bemor-phone-input')) { document.getElementById('bemor-phone-input').value = savedPhone; }
+            }
+        }
+
+        function renderECardActive(name, phone) {
+            document.getElementById('regInputsBlock').style.display = 'none';
+            document.getElementById('eCardStatus').innerHTML = `Faol Karta: <b style="color:var(--secondary)">${name}</b> | <b>${phone}</b> <span style="cursor:pointer; color:#ef4444; margin-left:10px;" onclick="clearECard()">[Chiqish]</span>`;
+        }
+
+        function clearECard() {
+            localStorage.removeItem('shifonur_user_name'); localStorage.removeItem('shifonur_user_phone');
+            document.getElementById('regInputsBlock').style.display = 'flex';
+            document.getElementById('eCardStatus').innerText = "Tizim imkoniyatlaridan to'liq foydalanish uchun ro'yxatdan o'ting.";
+            document.getElementById('regName').value = ""; document.getElementById('regPhone').value = "";
+        }
+
+        // Theme helpers: persist user's choice and initialize on load
+        function applyTheme(theme) {
+            const btn = document.getElementById('themeBtn');
+            const icon = btn ? btn.querySelector('.theme-icon') : null;
+            const text = btn ? btn.querySelector('.theme-text') : null;
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                if (text) text.innerText = '🌙 Tungi';
+                localStorage.setItem('shifonur_theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                if (text) text.innerText = '☀️ Kunduzgi';
+                localStorage.setItem('shifonur_theme', 'dark');
+            }
+            // brief spin animation for the icon to indicate change
+            try {
+                if (icon) { icon.classList.add('spin'); setTimeout(() => icon.classList.remove('spin'), 750); }
+            } catch (e) { /* ignore */ }
+        }
+
+        function initTheme() {
+            try {
+                const saved = localStorage.getItem('shifonur_theme');
+                if (saved === 'light') {
+                    applyTheme('light');
+                    return;
+                } else if (saved === 'dark') {
+                    applyTheme('dark');
+                    return;
+                }
+
+                // No saved preference — use OS preference if available
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    applyTheme('light');
+                } else {
+                    applyTheme('dark');
+                }
+            
+            } catch (e) {
+                // fail silently if localStorage or matchMedia is unavailable
+                applyTheme('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            if (current === 'light') applyTheme('dark');
+            else applyTheme('light');
+        }
+
+        function pick(el) {
+            const siblings = el.parentNode.children;
+            for (let target of siblings) { target.classList.remove('active'); }
+            el.classList.add('active');
+        }
+
+        function sendTelegramCallback() {
+            const bemorPhone = document.getElementById('bemor-phone-input').value.trim();
+                const savedName = localStorage.getItem('shifonur_user_name') || "Noma'lum Bemor";
+            const statusLabel = document.getElementById('bridge-status');
+            const screenInfo = document.getElementById('bridge-screen-info');
+
+            if(!bemorPhone) { alert("Iltimos, telefon raqamingizni kiriting!"); return; }
+            statusLabel.innerText = "Telegram yuklanmoqda... ✈️"; statusLabel.style.color = "#24A1DE";
+
+            let vaqtEsaltmasi = "⚠️ Diqqat: Hozir klinika ochiq.";
+            if (!isKlinikaOpen) { vaqtEsaltmasi = "🌙 Eslatma: Klinika ish vaqti tugagan."; }
+
+            const xabarMatni = `🏥 Klinik: Demo Template 🏥\n\n📞 Tezkor aloqa!\n\n👤 Bemor: ${savedName}\n📞 Raqam: ${bemorPhone}\n\n${vaqtEsaltmasi}`;
+            
+            setTimeout(() => {
+                window.open(`https://t.me/mobilograaf?text=${encodeURIComponent(xabarMatni)}`, '_blank');
+                statusLabel.innerText = "Yuborildi! ✅"; statusLabel.style.color = "var(--secondary)";
+                screenInfo.innerText = "Operator qo'ng'irog'ini kuting.";
+            }, 800);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const box = document.getElementById('chatBox');
+            const val = input.value.trim();
+            if(!val) return;
+
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            box.innerHTML += `<div class="msg user">${val}<span class="time-stamp">${timeStr}</span></div>`;
+            
+            input.value = ""; input.focus();
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(() => {
+                let lowerText = val.toLowerCase();
+                let reply = "Murojaatingiz uchun rahmat. Mahalliy klinikamiz ushbu yo'nalish bo'yicha tekshiruv va mutaxassislar xizmatini taklif qiladi. Aniq tashxis uchun shifokor ko'rigiga yoziling.";
+
+                for (let knowledge of AI_KNOWLEDGE) {
+                    let match = knowledge.keywords.some(keyword => lowerText.includes(keyword));
+                    if (match) { reply = knowledge.reply; break; }
+                }
+
+                box.innerHTML += `<div class="msg bot">${reply}<span class="time-stamp">${timeStr}</span></div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 600);
+        }
+
+        function handleKeyPress(e) { if(e.key === 'Enter') { e.preventDefault(); sendMessage(); } }
+
+        function openPrivateChat(doctorName) {
+            const savedName = localStorage.getItem('shifonur_user_name');
+            if(!savedName) {
+                alert("Iltimos, shifokor bilan chatga kirishdan oldin sahifaning tepasida joylashgan 'Elektron Raqamli Karta' bo'limida ro'yxatdan o'ting!"); return;
+            }
+            activeDoctorChat = doctorName;
+            document.getElementById('modalDocName').innerText = doctorName;
+            document.getElementById('chatModal').style.display = 'flex';
+            loadPrivateMessages();
+        }
+
+        document.getElementById('chatModal').addEventListener('click', function(e) {
+            if(e.target === this) closePrivateChat();
+        });
+
+        function closePrivateChat() { document.getElementById('chatModal').style.display = 'none'; activeDoctorChat = ""; }
+
+        function loadPrivateMessages() {
+            const body = document.getElementById('modalChatBody');
+            const storageKey = `secret_chat_${activeDoctorChat.replace(/\s+/g, '_')}`;
+            const localData = localStorage.getItem(storageKey);
+            
+            body.innerHTML = `<div class="msg bot">Assalomu alaykum! Men ${activeDoctorChat}man. Bu yerda siz yozgan barcha xabarlar 100% xavfsiz holda faqat o'z qurilmangizda qoladi. Qanday simptomlar bezovta qilyapti?<span class="time-stamp">Tizim</span></div>`;
+
+            if(localData) {
+                JSON.parse(localData).forEach(m => {
+                    body.innerHTML += `<div class="msg ${m.sender}">${m.text}<span class="time-stamp">${m.time}</span></div>`;
+                });
+            }
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function sendPrivateMessage() {
+            const input = document.getElementById('modalChatInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            const storageKey = `secret_chat_${activeDoctorChat.replace(/\s+/g, '_')}`;
+            let messages = localStorage.getItem(storageKey) ? JSON.parse(localStorage.getItem(storageKey)) : [];
+
+            messages.push({ sender: 'user', text: text, time: timeStr });
+            localStorage.setItem(storageKey, JSON.stringify(messages));
+
+            const body = document.getElementById('modalChatBody');
+            body.innerHTML += `<div class="msg user">${text}<span class="time-stamp">${timeStr}</span></div>`;
+            
+            input.value = ""; input.focus();
+            body.scrollTop = body.scrollHeight;
+
+            setTimeout(() => {
+                const replyText = `Murojaatingiz qabul qilindi. Men joriy kasallik tarixingiz bilan tanishib chiqib, ro'yxatdan o'tgan telefon raqamingizga tez orada shaxsan qo'ng'iroq qilaman.`;
+                messages.push({ sender: 'bot', text: replyText, time: timeStr });
+                localStorage.setItem(storageKey, JSON.stringify(messages));
+                
+                body.innerHTML += `<div class="msg bot">${replyText}<span class="time-stamp">${timeStr}</span></div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 1200);
+        }
+
+        function handleModalKeyPress(e) { if(e.key === 'Enter') { e.preventDefault(); sendPrivateMessage(); } }
+
+        function book(name, id) {
+            const savedName = localStorage.getItem('shifonur_user_name') || "Ro'yxatdan o'tmagan";
+            const date = document.querySelector(`#d-date-${id} .selector-item.active`).innerText;
+            const time = document.querySelector(`#d-time-${id} .selector-item.time.active`).innerText;
+            const text = `🏥 ShifoNur Klinikasi Qabul Tizimi 🏥\n\n👤 Bemor: ${savedName}\n👨‍⚕️ Shifokor: ${name}\n📅 Kun: ${date}\n⏰ Vaqt: ${time}`;
+            window.open(`https://t.me/mobilograaf?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function calcCheck() {
+            const price = document.getElementById('price-select').value;
+            const res = document.getElementById('check-res');
+            if(price == 0) { res.innerText = ""; return; }
+            res.innerText = "Umumiy to'lov: " + Number(price).toLocaleString('uz-UZ') + " so'm";
+        }
+
+        function checkDigitalReceipt(code) {
+            const container = document.getElementById('receipt-table-area');
+            const cleanCode = code.toUpperCase().trim();
+            if(cleanCode.length < 5) { container.innerHTML = ""; return; }
+
+            if(cleanCode === "REC-7701" || cleanCode === "REC-2026") {
+                container.innerHTML = `
+                    <div style="font-size:11px; margin-top:5px; color:var(--secondary); font-weight:700;">Diagnoz: Surunkali charchoq</div>
+                    <table class="rec-table">
+                        <thead><tr><th>Dori</th><th>Daza</th><th>Tartib</th></tr></thead>
+                        <tbody>
+                            <tr><td>Magniy B6</td><td>1 tab x 2 m</td><td>Ovqatdan keyin</td></tr>
+                            <tr><td>Vitamin D3</td><td>5 tomchi</td><td>Ertalab och qoringa</td></tr>
+                        </tbody>
+                    </table>`;
+            } else {
+                container.innerHTML = `<p style="color:#ef4444; font-size:11px; margin-top:5px; font-weight:700;">Retsept topilmadi.</p>`;
+            }
+        }
+
+        function checkLab(code) {
+            const res = document.getElementById('lab-res');
+            if(code.length < 4) { res.innerText = ""; return; }
+            if(code.startsWith('40')) {
+                res.innerText = "Natija: Tayyor! ✅"; res.style.color = "var(--secondary)";
+            } else {
+                res.innerText = "Natija: Jarayonda... ⏳"; res.style.color = "var(--text-muted)";
+            }
+        }
+
+        function searchMedicine(name) {
+            const res = document.getElementById('med-res');
+            if(!name) { res.innerText = ""; return; }
+            const list = ['kardiamagnil', 'paracetamol', 'aspirin', 'ibuprofen'];
+            const found = list.some(med => med.includes(name.toLowerCase()));
+            if(found) {
+                res.innerText = "Mavjud ✅"; res.style.color = "var(--secondary)";
+            } else {
+                res.innerText = "Tugagan ❌"; res.style.color = "#ef4444";
+            }
+        }
+
+        // Responsive header menu toggling
+        function toggleMenu(force) {
+            const nav = document.getElementById('mainNav');
+            const btn = document.getElementById('menuBtn');
+            if(!nav || !btn) return;
+            const shouldOpen = typeof force === 'boolean' ? force : !nav.classList.contains('open');
+            if(shouldOpen) {
+                nav.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+            } else {
+                nav.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        // Close nav when clicking outside or when resizing beyond mobile
+        document.addEventListener('click', function(e) {
+            const nav = document.getElementById('mainNav');
+            const btn = document.getElementById('menuBtn');
+            if(!nav || !btn) return;
+            if(nav.classList.contains('open')) {
+                if(!nav.contains(e.target) && !btn.contains(e.target)) {
+                    toggleMenu(false);
+                }
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            try {
+                if(window.innerWidth > 880) toggleMenu(false);
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
